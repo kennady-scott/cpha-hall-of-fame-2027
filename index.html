@@ -233,12 +233,14 @@ section{padding-block:80px}
 .progress small{color:var(--mist);font-size:.88rem}
 .supporters{border-top:1px solid var(--line)}
 .supporters[hidden]{display:none}
-.sup-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:28px 40px;margin-top:40px}
-.sup-group h3{font-family:var(--f-body);font-size:.75rem;letter-spacing:.24em;text-transform:uppercase;color:var(--lime);font-weight:500;padding-bottom:10px;border-bottom:1px solid var(--line);margin-bottom:12px}
-.sup-group ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
-.sup-group li{font-family:var(--f-display);font-size:1.15rem;line-height:1.3}
+.sup-grid{display:grid;gap:0;margin-top:40px}
+.sup-group{text-align:center;padding:30px 0;border-top:1px solid var(--line)}
+.sup-group h3{font-family:var(--f-body);font-size:.75rem;letter-spacing:.24em;text-transform:uppercase;color:var(--lime);font-weight:500;margin-bottom:16px}
+.sup-group ul{list-style:none;margin:0 auto;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:10px 40px;max-width:980px}
+.sup-group li{font-family:var(--f-display);font-size:1.3rem;line-height:1.3}
+.sup-note{margin:-6px 0 18px;color:var(--mist);font-size:.9rem}
 .sup-group.lead{grid-column:1/-1;text-align:center}
-.sup-group.lead h3{border:0;padding:0}
+.sup-group.lead{border-top:0;padding-top:0}
 .sup-group.lead li{font-size:clamp(1.5rem,3.5vw,2.1rem)}
 .sup-logo{display:block;height:auto;width:min(100%,180px);margin:0 auto}
 .sup-group.lead .sup-logo{width:min(80%,320px)}
@@ -602,8 +604,10 @@ footer .seal{display:block;margin-bottom:8px}
     // Anonymous donors are thanked privately, not listed on the wall.
     Object.keys(sup).forEach(k => { sup[k] = (sup[k] || []).filter(n => !/^\s*anonymous\b/i.test(n)); });
     const all = key => sup[key] || [];
-    // Every $2,000+ gift includes a VIP table, so the VIP list shows every table holder, not just $2,000 sponsors.
-    sup.vip = uniq(['presenting', 'lifetime', 'host', 'squad', 'gold', 'vip'].flatMap(all));
+    // Each sponsor is thanked once, at their highest level (Patrons and Student Sponsors are ticket lists and stay as given).
+    const TIERED = ['presenting', 'lifetime', 'host', 'squad', 'gold', 'vip', 'silver'];
+    const shown = new Set();
+    TIERED.forEach(k => { sup[k] = uniq(all(k)).filter(n => !shown.has(n) && shown.add(n)); });
     const grid = document.getElementById('sup-grid');
     GROUPS.forEach(([key, label]) => {
       const names = sup[key] || [];
@@ -611,6 +615,12 @@ footer .seal{display:block;margin-bottom:8px}
       const g = document.createElement('div');
       g.className = 'sup-group' + (key === 'presenting' ? ' lead' : '');
       const h = document.createElement('h3'); h.textContent = label; g.appendChild(h);
+      if (key === 'vip' && d.vipLimit) {
+        // Higher levels include a table too, so tie this list to the counter above.
+        const note = document.createElement('p'); note.className = 'sup-note';
+        note.textContent = d.tables + ' of ' + d.vipLimit + ' VIP tables claimed · every gift of $2,000 or more includes a table';
+        g.appendChild(note);
+      }
       const ul = document.createElement('ul');
       names.forEach(n => {
         const li = document.createElement('li');
