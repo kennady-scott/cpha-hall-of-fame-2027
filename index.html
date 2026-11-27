@@ -284,6 +284,15 @@ footer .seal{display:block;margin-bottom:8px}
   .btn,.tier{transition:none}
 }
 .ladder > .tier:last-child{grid-column:1 / -1}
+.tier{position:relative}
+.tier .left{display:block;font-family:var(--f-body);font-size:.8rem;letter-spacing:.08em;color:var(--lime);margin-top:6px}
+.tier.soldout{overflow:hidden}
+.tier.soldout > :not(.ribbon){opacity:.55}
+.tier .ribbon{position:absolute;top:22px;right:-46px;transform:rotate(35deg);background:var(--orange);color:var(--orange-ink);font-weight:600;font-size:.78rem;letter-spacing:.22em;text-transform:uppercase;padding:6px 52px;box-shadow:0 4px 14px rgba(0,0,0,.35);z-index:2}
+.tier .by{color:var(--pearl)!important;opacity:1}
+.tier.soldout .by{opacity:1}
+.pres-bar .sold-tag{background:var(--orange);color:var(--orange-ink);font-weight:600;font-size:.7rem;letter-spacing:.2em;text-transform:uppercase;padding:4px 12px;border-radius:999px}
+.marquee .diff{margin:0;color:var(--lime);font-size:.95rem}
 </style>
 </head>
 <body>
@@ -394,12 +403,13 @@ footer .seal{display:block;margin-bottom:8px}
       <div class="intro-logo"><div class="logo-art" role="img" aria-label="CPhA Hall of Fame, 30 Years"></div></div>
       </div>
 
-      <div class="pres-bar"><span class="kind">Presenting Sponsor</span><b>Professional Compounding Centers of America (PCCA)</b><span class="thanks">Thank you</span></div>
+      <div class="pres-bar"><span class="kind">Presenting Sponsor</span><b>Professional Compounding Centers of America (PCCA)</b><span class="sold-tag">Sold out</span><span class="thanks">Thank you</span></div>
 
       <article class="marquee">
         <div class="l">
           <span class="only">New · Founding Members</span>
-          <h3>Lifetime Patron of the Hall of Fame</h3>
+          <h3>Founding Member<span style="display:block;font-size:.6em;color:var(--teal);margin-top:6px">Lifetime Patron of the Hall of Fame</span></h3>
+          <p class="diff">Not a single ticket: a lifetime membership. Two seats at every Hall of Fame banquet, for life.</p>
           <p style="margin:0;color:var(--mist)">A seat at the Hall of Fame, for life. Founding Members receive <strong style="color:var(--pearl);font-weight:500">two lifetime tickets to every Hall of Fame banquet</strong>, from the 30th anniversary in 2027 onward, and are recognized as the first class of Lifetime Patrons.</p>
         </div>
         <div class="r">
@@ -415,24 +425,25 @@ footer .seal{display:block;margin-bottom:8px}
       </div>
 
       <div class="ladder">
-        <article class="tier feature">
-          <span class="kind">Committee</span>
+        <article class="tier feature" data-lvl="host" data-limit="2">
+          <span class="kind">Committee · Limited to 2</span>
           <h3>Host Committee Sponsor</h3>
-          <div class="price">$5,000</div>
+          <div class="price">$5,000<small class="left"></small></div>
           <p>Stand behind the 30th Anniversary Host Committee, the members from every corner of CPhA bringing this celebration to life.</p>
           <a href="register.html#host">Become a Host Committee Sponsor</a>
         </article>
-        <article class="tier feature">
+        <article class="tier feature soldout">
+          <span class="ribbon">Sold out</span>
           <span class="kind">Only one available</span>
           <h3>Student Squad Sponsor</h3>
           <div class="price">$5,000</div>
           <p>Our Student Squad will be working the room all night, and even future leaders have to eat. You feed them at the Student Leader Tables, where dinner among Hall of Famers might just spark the next ones. Every squad member wears a badge with your name on it.</p>
-          <a href="register.html#squad">Become the Student Squad Sponsor</a>
+          <p class="by">Sponsored by <b>Jeff Jellin</b>, Founder of Pharmacist&rsquo;s Letter</p>
         </article>
-        <article class="tier feature">
-          <span class="kind">Corporate or Family</span>
+        <article class="tier feature" data-lvl="gold" data-limit="5">
+          <span class="kind">Corporate or Family · Limited to 5</span>
           <h3>Gold Sponsor</h3>
-          <div class="price">$2,500</div>
+          <div class="price">$2,500<small class="left"></small></div>
           <p>Can’t make it? Be there in spirit. Gold sponsorship includes tickets you can use yourself or donate to a student or faculty member.</p>
           <a href="register.html#gold">Become a Gold Sponsor</a>
         </article>
@@ -443,19 +454,19 @@ footer .seal{display:block;margin-bottom:8px}
           <p>The best real estate in the room. Prime location and our largest tables, with space to spread out and entertain your guests. Limited to 20 tables.</p>
           <a href="register.html#vip">Reserve a VIP table</a>
         </article>
-        <article class="tier">
-          <span class="kind">Corporate or Family</span>
+        <article class="tier" data-lvl="silver" data-limit="10">
+          <span class="kind">Corporate or Family · Limited to 10</span>
           <h3>Silver Sponsor</h3>
-          <div class="price">$1,000</div>
+          <div class="price">$1,000<small class="left"></small></div>
           <p>Stand with the Hall of Fame as a business or family and help make the 30th anniversary a night to remember.</p>
           <a href="register.html#silver">Become a Silver Sponsor</a>
         </article>
         <article class="tier">
-          <span class="kind">Per ticket</span>
-          <h3>Patron of the Hall of Fame</h3>
+          <span class="kind">One banquet ticket</span>
+          <h3>Contributing Patron Ticket</h3>
           <div class="price">$250</div>
-          <p>Your seat at the banquet, and a lasting gift. $15 of every Patron ticket goes to the Hall of Fame endowment, each year you attend as a Patron.</p>
-          <a href="register.html#patron">Become a Patron</a>
+          <p>A single seat at the 30th anniversary banquet that also gives back: $15 of every Patron ticket goes to the Hall of Fame endowment. (Looking for seats every year? See Founding Member above.)</p>
+          <a href="register.html#patron">Buy a Patron ticket</a>
         </article>
         <article class="tier">
           <span class="kind">Per student</span>
@@ -578,7 +589,7 @@ footer .seal{display:block;margin-bottom:8px}
   const STATS = 'https://script.google.com/macros/s/AKfycbwcX2HF4N1__UFTp5htjYkXsdY1hHWEL-z-VybhasKEexlpTLvyHfMy9MjCo-JswUAg/exec?stats=1';
   const GROUPS = [
     ['presenting', 'Presenting Sponsor'], ['lifetime', 'Founding Members · Lifetime Patrons'], ['host', 'Host Committee Sponsor'], ['squad', 'Student Squad Sponsor'],
-    ['gold', 'Gold'], ['vip', 'VIP Tables'], ['silver', 'Silver'], ['patron', 'Patrons of the Hall of Fame'], ['student', 'Student Sponsors']
+    ['gold', 'Gold'], ['vip', 'VIP Tables'], ['silver', 'Silver'], ['patron', 'Contributing Patrons'], ['student', 'Student Sponsors']
   ];
   fetch(STATS).then(r => r.json()).then(d => {
     if (!d || !d.ok) return;
@@ -597,6 +608,17 @@ footer .seal{display:block;margin-bottom:8px}
       document.getElementById('vip-progress').hidden = false;
       requestAnimationFrame(() => { document.getElementById('vip-bar').style.width = Math.min(100, d.tables / d.vipLimit * 100) + '%'; });
     }
+    // Limited sponsorship levels: show how many remain, and sell out at the limit.
+    document.querySelectorAll('[data-lvl]').forEach(card => {
+      const limit = +card.dataset.limit, taken = (d.supporters && d.supporters[card.dataset.lvl] || []).length;
+      const left = Math.max(0, limit - taken), el = card.querySelector('.left');
+      if (left === 0) {
+        card.classList.add('soldout');
+        card.insertAdjacentHTML('afterbegin', '<span class="ribbon">Sold out</span>');
+        const a = card.querySelector('a'); if (a) a.remove();
+        el.textContent = 'All ' + limit + ' claimed';
+      } else el.textContent = left + ' of ' + limit + ' remaining';
+    });
     // Supporters whose logo we have show it in place of their name.
     const LOGOS = [[/\bPCCA\b/, 'pcca-logo-white.png']];
     const sup = Object.assign({}, d.supporters || {});

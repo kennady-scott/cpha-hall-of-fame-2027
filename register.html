@@ -124,6 +124,8 @@ h1,h2,h3{font-family:var(--f-display);font-weight:500;text-wrap:balance;margin:0
 }
 @media (prefers-reduced-motion:reduce){.item{transition:none}}
 .note a{color:var(--teal)}
+.apply.sold{color:var(--orange);font-weight:600;letter-spacing:.12em;text-transform:uppercase;font-size:.8rem}
+.flag.lim{margin-left:6px}
 </style>
 </head>
 <body>
@@ -247,13 +249,13 @@ h1,h2,h3{font-family:var(--f-display);font-weight:500;text-wrap:balance;margin:0
 
   const TIERS = [
     { id:'presenting', name:'Presenting Sponsor', price:10000, apply:'presenting.html', flag:'Only one available · By application', desc:'Name recognition throughout the entire event. Submit an application for Steering Committee review.' },
-    { id:'lifetime', name:'Founding Member · Lifetime Patron', price:7500, flag:'New · Founding Members', desc:'Two lifetime tickets to every Hall of Fame banquet, from 2027 onward. Recognized as the first class of Lifetime Patrons.' },
-    { id:'host', name:'Host Committee Sponsor', price:5000, desc:'Support the 30th Anniversary Host Committee.' },
-    { id:'squad', name:'Student Squad Sponsor', price:5000, max:1, flag:'Only one available', desc:'Our Student Squad will be working the room all night, and even future leaders have to eat. You feed them at the Student Leader Tables, where dinner among Hall of Famers might just spark the next ones. Every squad member wears a badge with your name on it.' },
-    { id:'gold', name:'Gold Sponsor', price:2500, desc:'Corporate or family. Includes tickets to use or donate to a student or faculty member.' },
+    { id:'lifetime', name:'Founding Member · Lifetime Patron', price:7500, flag:'New · Founding Members', desc:'Not a single ticket: a lifetime membership. Two lifetime tickets to every Hall of Fame banquet, from 2027 onward. Recognized as the first class of Lifetime Patrons.' },
+    { id:'host', name:'Host Committee Sponsor', price:5000, limit:2, desc:'Support the 30th Anniversary Host Committee.' },
+    { id:'squad', name:'Student Squad Sponsor', price:5000, sold:true, flag:'Sold out · Sponsored by Jeff Jellin, Founder of Pharmacist’s Letter', desc:'Our Student Squad will be working the room all night, and even future leaders have to eat. You feed them at the Student Leader Tables, where dinner among Hall of Famers might just spark the next ones. Every squad member wears a badge with your name on it.' },
+    { id:'gold', name:'Gold Sponsor', price:2500, limit:5, desc:'Corporate or family. Includes tickets to use or donate to a student or faculty member.' },
     { id:'vip', name:'VIP Table Sponsor', price:2000, desc:'Table of eight. Prime location and our largest tables.' },
-    { id:'silver', name:'Silver Sponsor', price:1000, desc:'Corporate or family sponsorship.' },
-    { id:'patron', name:'Patron of the Hall of Fame', price:250, desc:'Per ticket. $15 of each goes to the Hall of Fame endowment.' },
+    { id:'silver', name:'Silver Sponsor', price:1000, limit:10, desc:'Corporate or family sponsorship.' },
+    { id:'patron', name:'Contributing Patron Ticket', price:250, desc:'One banquet ticket for the 30th anniversary. $15 of each goes to the Hall of Fame endowment. (For seats every year, see Founding Member above.)' },
     { id:'student', name:'Student Sponsor', price:100, desc:'Send a pharmacy student to the dinner.' }
   ];
   const money = n => '$' + n.toLocaleString('en-US');
@@ -268,8 +270,8 @@ h1,h2,h3{font-family:var(--f-display);font-weight:500;text-wrap:balance;margin:0
   }
   if (!invitedAs) TIERS.shift(); // the Presenting Sponsorship is spoken for (PCCA); only an invitation link shows it
   const pre = location.hash.slice(1);
-  const buyable = TIERS.filter(t => !t.apply);
-  if (pre in qty) qty[pre] = 1;
+  const buyable = TIERS.filter(t => !t.apply && !t.sold);
+  if (pre in qty && !TIERS.find(t => t.id === pre).sold) qty[pre] = 1;
   if (pre in qty) TIERS.sort((a, b) => (b.id === pre) - (a.id === pre));
 
   const itemsEl = document.getElementById('items');
@@ -278,9 +280,9 @@ h1,h2,h3{font-family:var(--f-display);font-weight:500;text-wrap:balance;margin:0
       <div>
         <h3>${t.name}<span class="price">${money(t.price)}</span></h3>
         <p>${t.desc}</p>
-        ${t.flag ? `<span class="flag">${t.flag}</span>` : ''}
+        ${t.flag ? `<span class="flag">${t.flag}</span>` : ''}${t.limit ? `<span class="flag lim" id="lim-${t.id}">Limited to ${t.limit}</span>` : ''}
       </div>
-      ${t.apply ? `<a class="apply" href="${t.apply}">Apply →</a>` : `<div class="qty" role="group" aria-label="Quantity, ${t.name}">
+      ${t.sold ? `<span class="apply sold">Sold out</span>` : t.apply ? `<a class="apply" href="${t.apply}">Apply →</a>` : `<div class="qty" role="group" aria-label="Quantity, ${t.name}">
         <button type="button" data-id="${t.id}" data-d="-1" aria-label="Fewer">−</button>
         <input id="q-${t.id}" type="number" inputmode="numeric" min="0" max="${t.max || 99}" value="0" aria-label="${t.name} quantity">
         <button type="button" data-id="${t.id}" data-d="1" aria-label="More">+</button>
@@ -326,6 +328,28 @@ h1,h2,h3{font-family:var(--f-display);font-weight:500;text-wrap:balance;margin:0
     render();
   });
   itemsEl.addEventListener('focusout', render);
+
+  // Limited levels (Host Committee 2, Gold 5, Silver 10): cap the quantity at what's left.
+  fetch('https://script.google.com/macros/s/AKfycbwcX2HF4N1__UFTp5htjYkXsdY1hHWEL-z-VybhasKEexlpTLvyHfMy9MjCo-JswUAg/exec?stats=1')
+    .then(r => r.json()).then(d => {
+      if (!d || !d.supporters) return;
+      TIERS.filter(t => t.limit).forEach(t => {
+        const left = Math.max(0, t.limit - (d.supporters[t.id] || []).length);
+        const tag = document.getElementById('lim-' + t.id);
+        t.max = left;
+        if (left === 0) {
+          t.sold = true; qty[t.id] = 0;
+          if (tag) tag.textContent = 'Sold out';
+          const q = document.querySelector('#row-' + t.id + ' .qty');
+          if (q) q.outerHTML = '<span class="apply sold">Sold out</span>';
+          const i = buyable.indexOf(t); if (i >= 0) buyable.splice(i, 1);
+        } else {
+          qty[t.id] = Math.min(qty[t.id], left);
+          if (tag) tag.textContent = left + ' of ' + t.limit + ' remaining';
+        }
+      });
+      render();
+    }).catch(() => {});
 
   function check(id, ok, msg){
     const f = document.getElementById(id).closest('.field');
