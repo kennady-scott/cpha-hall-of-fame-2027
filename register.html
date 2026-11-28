@@ -249,13 +249,15 @@ h1,h2,h3{font-family:var(--f-display);font-weight:500;text-wrap:balance;margin:0
 
   const TIERS = [
     { id:'presenting', name:'Presenting Sponsor', price:10000, apply:'presenting.html', flag:'Only one available · By application', desc:'Name recognition throughout the entire event. Submit an application for Steering Committee review.' },
-    { id:'lifetime', name:'Founding Member · Lifetime Patron', price:7500, flag:'New · Founding Members', desc:'Not a single ticket: a lifetime membership. Two lifetime tickets to every Hall of Fame banquet, from 2027 onward. Recognized as the first class of Lifetime Patrons.' },
-    { id:'host', name:'Host Committee Sponsor', price:5000, limit:2, desc:'Support the 30th Anniversary Host Committee.' },
-    { id:'squad', name:'Student Squad Sponsor', price:5000, sold:true, flag:'Sold out · Sponsored by Jeff Jellin, Founder of Pharmacist’s Letter', desc:'Our Student Squad will be working the room all night, and even future leaders have to eat. You feed them at the Student Leader Tables, where dinner among Hall of Famers might just spark the next ones. Every squad member wears a badge with your name on it.' },
-    { id:'gold', name:'Gold Sponsor', price:2500, limit:5, desc:'Corporate or family. Includes tickets to use or donate to a student or faculty member.' },
+    { id:'lifetime', name:'Founding Member · Lifetime Patron', price:7500, flag:'New · Founding Members', desc:'Paid in full. Not a single ticket: a lifetime membership. Two lifetime tickets to every Hall of Fame banquet, from 2027 onward. Recognized as the first class of Lifetime Patrons.' },
+    { id:'pledge1000', name:'Founding Member · Pledge, $1,000 a year toward $7,500', price:1000, max:1, flag:'Pay over time · First annual payment today', desc:'Commit to the full $7,500 Founding Membership and pay $1,000 today, then $1,000 a year until complete. You are a Founding Member and Lifetime Patron from today.' },
+    { id:'pledge500', name:'Founding Member · Pledge, $500 a year toward $7,500', price:500, max:1, flag:'Pay over time · First annual payment today', desc:'Commit to the full $7,500 Founding Membership and pay $500 today, then $500 a year until complete. You are a Founding Member and Lifetime Patron from today.' },
+    { id:'host', name:'Host Committee Sponsor', price:5000, limit:2, desc:'Includes a VIP table. Support the 30th Anniversary Host Committee.' },
+    { id:'squad', name:'Student Squad Sponsor', price:5000, sold:true, flag:'Sold out · Sponsored by Jeff Jellin, Founder of Pharmacist’s Letter', desc:'Includes a VIP table. Our Student Squad will be working the room all night, and even future leaders have to eat. You feed them at the Student Leader Tables, where dinner among Hall of Famers might just spark the next ones. Every squad member wears a badge with your name on it.' },
+    { id:'gold', name:'Gold Sponsor', price:2500, limit:5, desc:'Includes a VIP table. Corporate or family; use the seats yourself or donate them to students or faculty.' },
     { id:'vip', name:'VIP Table Sponsor', price:2000, desc:'Table of eight. Prime location and our largest tables.' },
     { id:'silver', name:'Silver Sponsor', price:1000, limit:10, desc:'Corporate or family sponsorship.' },
-    { id:'patron', name:'Contributing Patron Ticket', price:250, desc:'One banquet ticket for the 30th anniversary. $15 of each goes to the Hall of Fame endowment. (For seats every year, see Founding Member above.)' },
+    { id:'patron', name:'Individual Patron Ticket', price:250, desc:'Includes preferred seating. One banquet ticket for the 30th anniversary. $15 of each goes to the Hall of Fame endowment. (For seats every year, see Founding Member above.)' },
     { id:'student', name:'Student Sponsor', price:100, desc:'Send a pharmacy student to the dinner.' }
   ];
   const money = n => '$' + n.toLocaleString('en-US');
