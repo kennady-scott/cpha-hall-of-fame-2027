@@ -144,6 +144,11 @@ footer a{color:var(--teal)}
 .sq-join{margin-top:22px;font-size:.88rem;color:var(--mist)}
 @media (max-width:760px){.sq-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:540px){.sq-list{grid-template-columns:1fr}}
+.sq-school{display:grid;gap:6px;margin-top:6px}
+.sq-school label{font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:var(--teal-ink);font-weight:600}
+.sq-school select{font:inherit;padding:12px 14px;border:1px solid var(--field-line);border-radius:6px;background:#fff;color:var(--ink)}
+.sq-msg{margin:0;font-size:.9rem;color:var(--lime-ink)}
+.sq-msg.full{color:var(--error);font-weight:500}
 </style>
 </head>
 <body>
@@ -219,7 +224,7 @@ footer a{color:var(--teal)}
           <li><b>LaRyel Waldon</b></li>
           <li><b>Kyle Yep</b><span>Marshall B. Ketchum University</span></li>
       </ul>
-      <p class="sq-join">Pharmacy student? Check the Student Squad box when you sign up below.</p>
+      <p class="sq-join">Limited to 5 students per school. Pharmacy student? Check the Student Squad box when you sign up below. Once a school&rsquo;s squad is full, students join the Host Committee and are waitlisted for the Student Squad.</p>
     </div>
   </section>
 
@@ -268,6 +273,11 @@ footer a{color:var(--teal)}
             <legend>Are you a pharmacy student?</legend>
             <div class="opts" style="grid-template-columns:1fr">
               <label class="opt"><input type="checkbox" id="student" name="student" value="Yes">Yes, I’m a pharmacy student. Count me in for the Student Squad, too.</label>
+            </div>
+            <div class="sq-school" id="sq-school" hidden>
+              <label for="school">Your pharmacy school</label>
+              <select id="school" name="school"><option value="">Choose your school…</option><option>California Health Sciences University</option><option>California Northstate University</option><option>Chapman University School of Pharmacy</option><option>Keck Graduate Institute</option><option>Loma Linda University</option><option>Marshall B. Ketchum University</option><option>Touro University California</option><option>UC Irvine</option><option>UC San Diego Skaggs School of Pharmacy</option><option>UCSF School of Pharmacy</option><option>University of the Pacific</option><option>USC Mann School of Pharmacy</option><option>West Coast University</option><option>Western University of Health Sciences</option><option>Other</option></select>
+              <p class="sq-msg" id="sq-msg">The Student Squad is limited to 5 students per school.</p>
             </div>
           </fieldset>
           <fieldset>
@@ -320,6 +330,20 @@ const SIGNUP_ENDPOINT = 'https://script.google.com/macros/s/AKfycbwcX2HF4N1__UFT
     return ok;
   }
 
+  // Student Squad: max 5 per school, counted from the list on this page.
+  const SQUAD_MAX = 5;
+  const squadCount = school => [...document.querySelectorAll('#student-squad .sq-list span')].filter(x => x.textContent.trim() === school).length;
+  const stu = document.getElementById('student'), sqBox = document.getElementById('sq-school'), sqSel = document.getElementById('school'), sqMsg = document.getElementById('sq-msg');
+  const sqUpdate = () => {
+    sqBox.hidden = !stu.checked;
+    const sc = sqSel.value, n = sc && sc !== 'Other' ? squadCount(sc) : 0;
+    sqMsg.classList.toggle('full', n >= SQUAD_MAX);
+    sqMsg.textContent = !sc || sc === 'Other' ? 'The Student Squad is limited to 5 students per school.'
+      : n >= SQUAD_MAX ? sc + '’s Student Squad is full. You’ll join the Host Committee and be added to the Student Squad waitlist.'
+      : (SQUAD_MAX - n) + ' of ' + SQUAD_MAX + ' Student Squad spots left for ' + sc + '.';
+  };
+  stu.addEventListener('change', sqUpdate); sqSel.addEventListener('change', sqUpdate);
+
   form.addEventListener('submit', async e => {
     e.preventDefault();
     const v = n => (form.elements[n].value || '').trim();
@@ -334,7 +358,13 @@ const SIGNUP_ENDPOINT = 'https://script.google.com/macros/s/AKfycbwcX2HF4N1__UFT
     const data = new URLSearchParams();
     ['full_name','organization','role','email','phone','city','employer','notes'].forEach(n => data.append(n, v(n)));
     data.append('help', [...form.querySelectorAll('input[name=help]:checked')].map(c => c.value).join(', '));
-    data.append('student', document.getElementById('student').checked ? 'Yes' : '');
+    const isStudent = document.getElementById('student').checked, school = v('school');
+    const full = isStudent && school && school !== 'Other' && squadCount(school) >= SQUAD_MAX;
+    data.append('student', isStudent ? (full ? 'Waitlist' : 'Yes') : '');
+    if (isStudent) {
+      if (!v('employer')) data.set('employer', school);
+      data.set('notes', [v('notes'), 'Student Squad school: ' + (school || 'not given') + (full ? ' (school full, WAITLIST)' : '')].filter(Boolean).join(' | '));
+    }
     data.append('submitted_from', location.href);
 
     if (!SIGNUP_ENDPOINT) {
