@@ -224,7 +224,7 @@ footer a{color:var(--teal)}
           <li><b>LaRyel Waldon</b><span>UC San Diego Skaggs School of Pharmacy</span></li>
           <li><b>Kyle Yep</b><span>Marshall B. Ketchum University</span></li>
       </ul>
-      <p class="sq-join">Limited to 5 students per school. Pharmacy student? Check the Student Squad box when you sign up below. Once a school&rsquo;s squad is full, students join the Host Committee and are waitlisted for the Student Squad.</p>
+      <p class="sq-join">Limited to 50 students in all, and up to 10 per school. Pharmacy student? Check the Student Squad box when you sign up below. Once the squad or a school&rsquo;s spots are full, students join the Host Committee and are waitlisted for the Student Squad.</p>
     </div>
   </section>
 
@@ -277,7 +277,7 @@ footer a{color:var(--teal)}
             <div class="sq-school" id="sq-school" hidden>
               <label for="school">Your pharmacy school</label>
               <select id="school" name="school"><option value="">Choose your school…</option><option>California Health Sciences University</option><option>California Northstate University</option><option>Chapman University School of Pharmacy</option><option>Keck Graduate Institute</option><option>Loma Linda University</option><option>Marshall B. Ketchum University</option><option>Touro University California</option><option>UC Irvine</option><option>UC San Diego Skaggs School of Pharmacy</option><option>UCSF School of Pharmacy</option><option>University of the Pacific</option><option>USC Mann School of Pharmacy</option><option>West Coast University</option><option>Western University of Health Sciences</option><option>Other</option></select>
-              <p class="sq-msg" id="sq-msg">The Student Squad is limited to 5 students per school.</p>
+              <p class="sq-msg" id="sq-msg">The Student Squad is limited to 50 students, up to 10 per school.</p>
             </div>
           </fieldset>
           <fieldset>
@@ -330,17 +330,20 @@ const SIGNUP_ENDPOINT = 'https://script.google.com/macros/s/AKfycbwcX2HF4N1__UFT
     return ok;
   }
 
-  // Student Squad: max 5 per school, counted from the list on this page.
-  const SQUAD_MAX = 5;
+  // Student Squad: up to 10 per school and 50 in all (whichever fills first), counted from the list on this page.
+  const SQUAD_MAX = 10, SQUAD_TOTAL = 50;
+  const squadTotal = () => document.querySelectorAll('#student-squad .sq-list li').length;
   const squadCount = school => [...document.querySelectorAll('#student-squad .sq-list span')].filter(x => x.textContent.trim() === school).length;
   const stu = document.getElementById('student'), sqBox = document.getElementById('sq-school'), sqSel = document.getElementById('school'), sqMsg = document.getElementById('sq-msg');
   const sqUpdate = () => {
     sqBox.hidden = !stu.checked;
-    const sc = sqSel.value, n = sc && sc !== 'Other' ? squadCount(sc) : 0;
-    sqMsg.classList.toggle('full', n >= SQUAD_MAX);
-    sqMsg.textContent = !sc || sc === 'Other' ? 'The Student Squad is limited to 5 students per school.'
-      : n >= SQUAD_MAX ? sc + '’s Student Squad is full. You’ll join the Host Committee and be added to the Student Squad waitlist.'
-      : (SQUAD_MAX - n) + ' of ' + SQUAD_MAX + ' Student Squad spots left for ' + sc + '.';
+    const sc = sqSel.value, n = sc && sc !== 'Other' ? squadCount(sc) : 0, tot = squadTotal();
+    const allFull = tot >= SQUAD_TOTAL, schoolFull = n >= SQUAD_MAX;
+    sqMsg.classList.toggle('full', allFull || schoolFull);
+    sqMsg.textContent = allFull ? 'The Student Squad is full (50 students). You’ll join the Host Committee and be added to the Student Squad waitlist.'
+      : !sc || sc === 'Other' ? 'The Student Squad is limited to 50 students, up to 10 per school. ' + (SQUAD_TOTAL - tot) + ' spots left.'
+      : schoolFull ? sc + ' has reached its 10 Student Squad spots. You’ll join the Host Committee and be added to the Student Squad waitlist.'
+      : (SQUAD_MAX - n) + ' of ' + SQUAD_MAX + ' spots left for ' + sc + ' · ' + (SQUAD_TOTAL - tot) + ' of 50 left overall.';
   };
   stu.addEventListener('change', sqUpdate); sqSel.addEventListener('change', sqUpdate);
 
@@ -359,7 +362,7 @@ const SIGNUP_ENDPOINT = 'https://script.google.com/macros/s/AKfycbwcX2HF4N1__UFT
     ['full_name','organization','role','email','phone','city','employer','notes'].forEach(n => data.append(n, v(n)));
     data.append('help', [...form.querySelectorAll('input[name=help]:checked')].map(c => c.value).join(', '));
     const isStudent = document.getElementById('student').checked, school = v('school');
-    const full = isStudent && school && school !== 'Other' && squadCount(school) >= SQUAD_MAX;
+    const full = isStudent && (squadTotal() >= SQUAD_TOTAL || (school && school !== 'Other' && squadCount(school) >= SQUAD_MAX));
     data.append('student', isStudent ? (full ? 'Waitlist' : 'Yes') : '');
     if (isStudent) {
       if (!v('employer')) data.set('employer', school);
