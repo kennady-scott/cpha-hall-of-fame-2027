@@ -673,6 +673,18 @@ footer .seal{display:block;margin-bottom:8px}
         el.textContent = 'All ' + limit + ' claimed';
       } else el.textContent = left + ' of ' + limit + ' remaining';
     });
+    // Student Squad: the list in the page is a fallback; the live list is the "Squad on Website" tab in the sheet.
+    const students = (d.students || []).filter(x => x && x.name);
+    if (students.length) {
+      const last = n => n.trim().split(/\s+/).pop().toLowerCase();
+      students.sort((a, b) => last(a.name).localeCompare(last(b.name)) || a.name.localeCompare(b.name));
+      const SHORT = { 'USC Mann School of Pharmacy': 'USC Mann', 'UC San Diego Skaggs School of Pharmacy': 'UC San Diego', 'UCSF School of Pharmacy': 'UCSF', 'Chapman University School of Pharmacy': 'Chapman University' };
+      document.querySelector('#student-squad .sq-list').replaceChildren(...students.map(x => {
+        const li = document.createElement('li'), b = document.createElement('b'), sp = document.createElement('span');
+        b.textContent = x.name; sp.textContent = SHORT[x.school] || x.school;
+        li.append(b, sp); return li;
+      }));
+    }
     // Supporters whose logo we have show it in place of their name.
     const LOGOS = [[/\bPCCA\b/, 'pcca-logo-white.png']];
     const sup = Object.assign({}, d.supporters || {});

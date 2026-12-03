@@ -335,7 +335,7 @@ const SIGNUP_ENDPOINT = 'https://script.google.com/macros/s/AKfycbwcX2HF4N1__UFT
     return ok;
   }
 
-  // Student Squad: up to 10 per school and 50 in all (whichever fills first), counted from the list on this page.
+  // Student Squad: up to 10 per school and 50 in all (whichever fills first), counted from the list on this page (loaded live from the sheet).
   const SQUAD_MAX = 10, SQUAD_TOTAL = 50;
   const squadTotal = () => document.querySelectorAll('#student-squad .sq-list li').length;
   const squadCount = school => [...document.querySelectorAll('#student-squad .sq-list span')].filter(x => x.textContent.trim() === school).length;
@@ -351,6 +351,21 @@ const SIGNUP_ENDPOINT = 'https://script.google.com/macros/s/AKfycbwcX2HF4N1__UFT
       : (SQUAD_MAX - n) + ' of ' + SQUAD_MAX + ' spots left for ' + sc + ' · ' + (SQUAD_TOTAL - tot) + ' of 50 left overall.';
   };
   stu.addEventListener('change', sqUpdate); sqSel.addEventListener('change', sqUpdate);
+  fetch('https://script.google.com/macros/s/AKfycbwcX2HF4N1__UFTp5htjYkXsdY1hHWEL-z-VybhasKEexlpTLvyHfMy9MjCo-JswUAg/exec?stats=1').then(r => r.json()).then(d => {
+    if (!d || !d.ok) return;
+    // Student Squad: the list in the page is a fallback; the live list is the "Squad on Website" tab in the sheet.
+    const students = (d.students || []).filter(x => x && x.name);
+    if (students.length) {
+      const last = n => n.trim().split(/\s+/).pop().toLowerCase();
+      students.sort((a, b) => last(a.name).localeCompare(last(b.name)) || a.name.localeCompare(b.name));
+      document.querySelector('#student-squad .sq-list').replaceChildren(...students.map(x => {
+        const li = document.createElement('li'), b = document.createElement('b'), sp = document.createElement('span');
+        b.textContent = x.name; sp.textContent = x.school;
+        li.append(b, sp); return li;
+      }));
+    }
+    sqUpdate(); // re-count spots per school
+  }).catch(() => {});
 
   form.addEventListener('submit', async e => {
     e.preventDefault();
