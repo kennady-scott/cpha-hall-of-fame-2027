@@ -301,6 +301,10 @@ footer .seal{display:block;margin-bottom:8px}
 .tier .ribbon{position:absolute;top:22px;right:-46px;transform:rotate(35deg);background:var(--orange);color:var(--orange-ink);font-weight:600;font-size:.78rem;letter-spacing:.22em;text-transform:uppercase;padding:6px 52px;box-shadow:0 4px 14px rgba(0,0,0,.35);z-index:2}
 .tier .by{color:var(--pearl)!important;opacity:1}
 .tier.soldout .by{opacity:1}
+.tier.soldout .waitlist{opacity:1}
+.tier a.waitlist{margin-top:4px}
+.progress .waitlist{justify-self:start;color:var(--teal);text-decoration:none;font-weight:500;letter-spacing:.06em;font-size:.9rem;border-bottom:1px solid var(--lime);padding-bottom:2px}
+.progress .waitlist:hover{color:var(--orange);border-color:var(--orange)}
 .pres-bar .sold-tag{background:var(--orange);color:var(--orange-ink);font-weight:600;font-size:.7rem;letter-spacing:.2em;text-transform:uppercase;padding:4px 12px;border-radius:999px}
 .marquee .diff{margin:0;color:var(--lime);font-size:.95rem}
 .tier .incl{display:block;width:fit-content;margin-top:10px;font-family:var(--f-body);line-height:1.4;background:rgba(162,200,85,.14);border:1px solid rgba(162,200,85,.45);color:var(--lime);font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;font-weight:500;padding:4px 10px;border-radius:999px}
@@ -447,6 +451,7 @@ footer .seal{display:block;margin-bottom:8px}
         <div class="pg-top"><span class="kind">VIP tables</span><span><b id="vip-left">20</b> of 20 remaining</span></div>
         <div class="bar" aria-hidden="true"><i id="vip-bar"></i></div>
         <small id="seats-left"></small>
+        <a class="waitlist" href="mailto:robertn@nickellpps.com?subject=VIP%20Table%20Waitlist%20%E2%80%93%20CPhA%20Hall%20of%20Fame%202027">Click here to inquire about the VIP table wait list &rarr;</a>
       </div>
 
       <div class="ladder">
@@ -472,12 +477,13 @@ footer .seal{display:block;margin-bottom:8px}
           <p>Can’t make it? Be there in spirit. Gold sponsorship includes tickets you can use yourself or donate to a student or faculty member.</p>
           <a href="register.html#gold">Become a Gold Sponsor</a>
         </article>
-        <article class="tier feature">
+        <article class="tier feature" id="vip-card">
           <span class="kind">Table of eight</span>
           <h3>VIP Table Sponsor</h3>
           <div class="price">$2,000</div>
           <p>The best real estate in the room. Prime location and our largest tables, with space to spread out and entertain your guests. Limited to 20 tables.</p>
-          <a href="register.html#vip">Reserve a VIP table</a>
+          <a href="register.html#vip" class="reserve">Reserve a VIP table</a>
+          <a class="waitlist" href="mailto:robertn@nickellpps.com?subject=VIP%20Table%20Waitlist%20%E2%80%93%20CPhA%20Hall%20of%20Fame%202027">Click here to inquire about the VIP table wait list &rarr;</a>
         </article>
         <article class="tier" data-lvl="silver" data-limit="10">
           <span class="kind">Corporate or Family · Limited to 10</span>
@@ -660,6 +666,12 @@ footer .seal{display:block;margin-bottom:8px}
       document.getElementById('vip-left').parentNode.lastChild.textContent = ' of ' + d.vipLimit + ' remaining';
       document.getElementById('seats-left').textContent = (d.seatsLeft > 0 && d.seatsLeft < 50) ? Math.round(d.seatsLeft) + ' seats remaining in the room' : ''; // only show once it's getting scarce
       document.getElementById('vip-progress').hidden = false;
+      if (left === 0) { // all VIP tables claimed: sell out the card, keep the wait-list link
+        const card = document.getElementById('vip-card');
+        card.classList.add('soldout');
+        card.insertAdjacentHTML('afterbegin', '<span class="ribbon">Sold out</span>');
+        const r = card.querySelector('a.reserve'); if (r) r.remove();
+      }
       requestAnimationFrame(() => { document.getElementById('vip-bar').style.width = Math.min(100, d.tables / d.vipLimit * 100) + '%'; });
     }
     // Limited sponsorship levels: show how many remain, and sell out at the limit.

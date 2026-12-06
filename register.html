@@ -126,6 +126,8 @@ h1,h2,h3{font-family:var(--f-display);font-weight:500;text-wrap:balance;margin:0
 .note a{color:var(--teal)}
 .apply.sold{color:var(--orange);font-weight:600;letter-spacing:.12em;text-transform:uppercase;font-size:.8rem}
 .flag.lim{margin-left:6px}
+.item .waitlist{display:inline-block;margin-top:8px;color:var(--teal);font-size:.88rem;text-decoration:none;border-bottom:1px solid var(--lime)}
+.item .waitlist:hover{color:var(--orange);border-color:var(--orange)}
 .plan{display:grid;gap:6px;margin-top:10px;font-size:.9rem;color:var(--mist)}
 .plan select{font:inherit;padding:10px 12px;border-radius:8px;border:1px solid var(--line);background:var(--field,#0c2227);color:var(--pearl);max-width:100%}
 .plan small{color:var(--lime)}
@@ -257,7 +259,7 @@ h1,h2,h3{font-family:var(--f-display);font-weight:500;text-wrap:balance;margin:0
     { id:'host', name:'Host Committee Sponsor', price:5000, limit:2, desc:'Includes a VIP table. Support the 30th Anniversary Host Committee.' },
     { id:'squad', name:'Student Squad Sponsor', price:5000, sold:true, flag:'Sold out · Sponsored by Jeff Jellin, Founder of Pharmacist’s Letter', desc:'Includes a VIP table. Our Student Squad will be working the room all night, and even future leaders have to eat. You feed them at the Student Leader Tables, where dinner among Hall of Famers might just spark the next ones. Every squad member wears a badge with your name on it.' },
     { id:'gold', name:'Gold Sponsor', price:2500, limit:5, desc:'Includes a VIP table. Corporate or family; use the seats yourself or donate them to students or faculty.' },
-    { id:'vip', name:'VIP Table Sponsor', price:2000, desc:'Table of eight. Prime location and our largest tables.' },
+    { id:'vip', name:'VIP Table Sponsor', price:2000, desc:'Table of eight. Prime location and our largest tables.', extra:'<a class="waitlist" href="mailto:robertn@nickellpps.com?subject=VIP%20Table%20Waitlist%20%E2%80%93%20CPhA%20Hall%20of%20Fame%202027">Click here to inquire about the VIP table wait list &rarr;</a>' },
     { id:'silver', name:'Silver Sponsor', price:1000, limit:10, desc:'Corporate or family sponsorship.' },
     { id:'patron', name:'Individual Patron Ticket', price:250, desc:'Includes preferred seating. One banquet ticket for the 30th anniversary. $15 of each goes to the Hall of Fame endowment. (For seats every year, see Founding Member above.)' },
     { id:'student', name:'Student Sponsor', price:100, desc:'Send a pharmacy student to the dinner.' }
@@ -301,6 +303,7 @@ h1,h2,h3{font-family:var(--f-display);font-weight:500;text-wrap:balance;margin:0
       <div>
         <h3>${t.name}<span class="price">${money(t.price)}</span></h3>
         <p>${t.desc}</p>
+        ${t.extra || ''}
         ${t.flag ? `<span class="flag">${t.flag}</span>` : ''}${t.limit ? `<span class="flag lim" id="lim-${t.id}">Limited to ${t.limit}</span>` : ''}
       </div>
       ${t.sold ? `<span class="apply sold">Sold out</span>` : t.apply ? `<a class="apply" href="${t.apply}">Apply →</a>` : `<div class="qty" role="group" aria-label="Quantity, ${t.name}">
@@ -386,6 +389,14 @@ h1,h2,h3{font-family:var(--f-display);font-weight:500;text-wrap:balance;margin:0
           if (tag) tag.textContent = left + ' of ' + t.limit + ' remaining';
         }
       });
+      // VIP tables: when all are claimed, sell out the row (the wait-list link stays).
+      const vip = TIERS.find(t => t.id === 'vip');
+      if (vip && d.vipLimit && d.tables >= d.vipLimit) {
+        vip.sold = true; qty.vip = 0;
+        const q = document.querySelector('#row-vip .qty');
+        if (q) q.outerHTML = '<span class="apply sold">Sold out</span>';
+        const i = buyable.indexOf(vip); if (i >= 0) buyable.splice(i, 1);
+      }
       render();
     }).catch(() => {});
 
