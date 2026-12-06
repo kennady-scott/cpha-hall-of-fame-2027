@@ -155,6 +155,8 @@ footer a{color:var(--teal)}
 .f select{width:100%;font:inherit;font-size:1rem;color:var(--ink);background:#fff;border:1px solid var(--field-line);border-radius:6px;padding:12px 14px}
 .form-sec{border-top:0}
 .f{align-content:start}
+.skip{margin:0 0 26px;padding:14px 18px;border-left:3px solid var(--orange);background:#fdf1e4;border-radius:0 6px 6px 0;color:#3c484b}
+.skip a{color:var(--teal-ink);font-weight:500}
 </style>
 </head>
 <body>
@@ -178,6 +180,7 @@ footer a{color:var(--teal)}
           <h2>Every VIP table is <em>spoken for.</em></h2>
           <p>All 20 VIP tables (tables of eight, $2,000) are claimed. Leave your details and we&rsquo;ll reach out in the order requests come in if a table opens up. Nothing is charged now.</p>
         </div>
+        <p class="skip" id="skip">Don&rsquo;t want to wait? <a href="register.html#host">Host Committee ($5,000)</a> and <a href="register.html#gold">Gold ($2,500)</a> sponsorships still include a VIP table.</p>
 
         <form id="wait-form" novalidate>
           <div class="f half">
@@ -227,6 +230,20 @@ footer a{color:var(--teal)}
 // Wait-list requests go to the same Apps Script web app as the other forms: it adds a row to the
 // "VIP Waitlist" tab of the sign-up sheet and emails Robert (cc'ing the organizers).
 const ENDPOINT = 'https://script.google.com/macros/s/AKfycbwcX2HF4N1__UFTp5htjYkXsdY1hHWEL-z-VybhasKEexlpTLvyHfMy9MjCo-JswUAg/exec';
+// Keep the "don't want to wait" note honest: list only the VIP-table levels that are still open.
+fetch(ENDPOINT + '?stats=1').then(r => r.json()).then(d => {
+  if (!d || !d.supporters) return;
+  const skipText = d => {
+    const open = [['host', 'Host Committee', 5000, 2], ['gold', 'Gold', 2500, 5]]
+      .filter(([k, , , lim]) => ((d.supporters && d.supporters[k]) || []).length < lim);
+    if (!open.length) return '';
+    return 'Don’t want to wait? ' + open.map(([k, n, p]) => '<a href="register.html#' + k + '">' + n + ' ($' + p.toLocaleString('en-US') + ')</a>').join(' and ') +
+      (open.length > 1 ? ' sponsorships still include' : ' sponsorship still includes') + ' a VIP table.';
+  };
+  const el = document.getElementById('skip'), t = skipText(d);
+  if (t) el.innerHTML = t; else el.remove();
+}).catch(() => {});
+
 (function(){
   const form = document.getElementById('wait-form'), statusEl = document.getElementById('status'), btn = document.getElementById('submit');
   function mark(id, ok, msg){

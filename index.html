@@ -301,7 +301,10 @@ footer .seal{display:block;margin-bottom:8px}
 .tier .ribbon{position:absolute;top:22px;right:-46px;transform:rotate(35deg);background:var(--orange);color:var(--orange-ink);font-weight:600;font-size:.78rem;letter-spacing:.22em;text-transform:uppercase;padding:6px 52px;box-shadow:0 4px 14px rgba(0,0,0,.35);z-index:2}
 .tier .by{color:var(--pearl)!important;opacity:1}
 .tier.soldout .by{opacity:1}
-.tier.soldout .waitlist{opacity:1}
+.tier.soldout .waitlist,.tier.soldout .skip{opacity:1}
+.tier .skip{margin:0;font-size:.9rem;color:var(--mist)}
+.tier .skip a{all:unset;cursor:pointer;color:var(--teal);border-bottom:1px solid var(--lime)}
+.tier .skip a:hover{color:var(--orange);border-color:var(--orange)}
 .tier a.waitlist{margin-top:4px}
 .progress .waitlist{justify-self:start;color:var(--teal);text-decoration:none;font-weight:500;letter-spacing:.06em;font-size:.9rem;border-bottom:1px solid var(--lime);padding-bottom:2px}
 .progress .waitlist:hover{color:var(--orange);border-color:var(--orange)}
@@ -484,6 +487,7 @@ footer .seal{display:block;margin-bottom:8px}
           <p>The best real estate in the room. Prime location and our largest tables, with space to spread out and entertain your guests. Limited to 20 tables.</p>
           <a href="register.html#vip" class="reserve">Reserve a VIP table</a>
           <a class="waitlist" href="vip-waitlist.html">Click here to inquire about the VIP table wait list &rarr;</a>
+          <p class="skip" id="vip-skip" hidden></p>
         </article>
         <article class="tier" data-lvl="silver" data-limit="10">
           <span class="kind">Corporate or Family · Limited to 10</span>
@@ -671,6 +675,15 @@ footer .seal{display:block;margin-bottom:8px}
         card.classList.add('soldout');
         card.insertAdjacentHTML('afterbegin', '<span class="ribbon">Sold out</span>');
         const r = card.querySelector('a.reserve'); if (r) r.remove();
+        const skipText = d => {
+      const open = [['host', 'Host Committee', 5000, 2], ['gold', 'Gold', 2500, 5]]
+        .filter(([k, , , lim]) => ((d.supporters && d.supporters[k]) || []).length < lim);
+      if (!open.length) return '';
+      return 'Don’t want to wait? ' + open.map(([k, n, p]) => '<a href="register.html#' + k + '">' + n + ' ($' + p.toLocaleString('en-US') + ')</a>').join(' and ') +
+        (open.length > 1 ? ' sponsorships still include' : ' sponsorship still includes') + ' a VIP table.';
+    };
+        const sk = document.getElementById('vip-skip'), t = skipText(d);
+        if (t) { sk.innerHTML = t; sk.hidden = false; }
       }
       requestAnimationFrame(() => { document.getElementById('vip-bar').style.width = Math.min(100, d.tables / d.vipLimit * 100) + '%'; });
     }
